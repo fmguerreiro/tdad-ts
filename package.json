@@ -3,6 +3,20 @@
   "version": "0.0.1",
   "description": "Test-Driven Agentic Development for TypeScript: graph-based test impact map for AI coding agents",
   "license": "MIT",
+  "keywords": [
+    "typescript",
+    "test-impact-analysis",
+    "ai-coding-agents",
+    "test-driven-development",
+    "static-analysis",
+    "regression-testing",
+    "ai-agents",
+    "llm",
+    "developer-tools",
+    "cli",
+    "dependency-graph",
+    "code-analysis"
+  ],
   "type": "module",
   "bin": {
     "tdad-ts": "dist/cli.js"
