@@ -220,7 +220,11 @@ function transitive(
   for (const reachedFileId of reached) {
     const reachedFile = graph.getNode(reachedFileId);
     if (reachedFile.kind !== "File") continue;
-    addTestsForFile(graph, reachedFile, "Transitive", config, acc);
+    if (reachedFile.isTest) {
+      record(acc, reachedFile.path, "Transitive", scoreOf(config));
+    } else {
+      addTestsForFile(graph, reachedFile, "Transitive", config, acc);
+    }
   }
 }
 

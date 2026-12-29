@@ -78,28 +78,23 @@ describe("CALLS edge construction", () => {
 });
 
 describe("transitive impact with CALLS edges", () => {
-  it("flags operations.spec when helper changes, via function-level CALLS", async () => {
+  it("includes tests importing a caller regardless of name, but excludes non-callers", async () => {
     const graph = await indexed();
-    const helperFile = graph.files().find((file) => file.path === "src/helper.ts");
-    expect(helperFile).toBeDefined();
+    const impact = impactedTests(graph, ["src/helper.ts"]);
 
-    const impact = impactedTests(graph, [helperFile!.id]);
-    const flagged = impact.get(helperFile!.id) ?? [];
-    const flaggedFiles = flagged.map((entry) => entry.testFile).sort();
-
-    expect(flaggedFiles).toEqual(["src/operations.spec.ts"]);
+    expect(impact.get("src/helper.ts")).toMatchObject([
+      { testFile: "src/integration.spec.ts", strategy: "Transitive" },
+      { testFile: "src/operations.spec.ts", strategy: "Transitive" },
+    ]);
   });
 
-  it("does not flag standalone.spec when helper changes (standalone never calls compute)", async () => {
+  it("keeps the caller's linked test but stops before its importers at one hop", async () => {
     const graph = await indexed();
-    const helperFile = graph.files().find((file) => file.path === "src/helper.ts");
-    expect(helperFile).toBeDefined();
+    const impact = impactedTests(graph, ["src/helper.ts"], { transitiveMaxHops: 1 });
 
-    const impact = impactedTests(graph, [helperFile!.id]);
-    const flagged = impact.get(helperFile!.id) ?? [];
-    const flaggedFiles = flagged.map((entry) => entry.testFile).sort();
-
-    expect(flaggedFiles).toEqual(["src/operations.spec.ts"]);
+    expect(impact.get("src/helper.ts")?.map((test) => test.testFile)).toEqual([
+      "src/operations.spec.ts",
+    ]);
   });
 });
 
